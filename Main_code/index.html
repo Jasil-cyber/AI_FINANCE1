@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockMind</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>StockMind <span class="badge">BETA</span></h1>
+            <div class="header-text">
+                <p class="header-ai-finance">AI Finance</p>
+                <p>Multi-Agent Analysis Engine</p>
+            </div>
+        </header>
+
+        <main>
+            <!-- HOME -->
+            <section id="home-view" class="view">
+                <div class="hero-section">
+                    <div class="search-box">
+                        <input type="text" id="ticker" placeholder="Enter stock ticker (e.g. TSLA)" autocomplete="off">
+                        <button id="analyze-btn">Analyze</button>
+                    </div>
+
+                    <div class="quick-tickers">
+                        <span class="quick-label">Quick pick</span>
+                        <div class="ticker-chips">
+                            <button type="button" class="ticker-chip" data-ticker="AAPL">AAPL</button>
+                            <button type="button" class="ticker-chip" data-ticker="TSLA">TSLA</button>
+                            <button type="button" class="ticker-chip" data-ticker="NVDA">NVDA</button>
+                            <button type="button" class="ticker-chip" data-ticker="BTC">BTC</button>
+                            <button type="button" class="ticker-chip" data-ticker="ETH">ETH</button>
+                            <button type="button" class="ticker-chip" data-ticker="MSFT">MSFT</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card portfolio-sim" id="portfolio-sim">
+                    <h3 class="portfolio-title">Portfolio Simulator</h3>
+                    <p class="portfolio-hint" id="portfolio-hint">Analyze a ticker first, then enter your budget here.</p>
+                    <div class="portfolio-input-row">
+                        <label for="portfolio-amount">I have $</label>
+                        <input type="number" id="portfolio-amount" placeholder="1000" min="1" step="1" disabled>
+                        <button type="button" id="portfolio-btn" disabled>Simulate</button>
+                    </div>
+                    <div id="portfolio-result" class="portfolio-result hidden">
+                        <div class="portfolio-allocation">
+                            <div class="alloc-block invest">
+                                <span class="alloc-label">Invest in <span id="pf-ticker">--</span></span>
+                                <span class="alloc-value" id="pf-invest">--</span>
+                                <span class="alloc-sub" id="pf-shares">--</span>
+                            </div>
+                            <div class="alloc-block cash">
+                                <span class="alloc-label">Keep as cash</span>
+                                <span class="alloc-value" id="pf-cash">--</span>
+                                <span class="alloc-sub" id="pf-pct">--</span>
+                            </div>
+                        </div>
+                        <div class="projected-returns">
+                            <h4 class="projected-title">Projected Returns</h4>
+                            <p class="projected-sub" id="pf-growth-note">Based on average growth trend</p>
+                            <div class="projected-grid">
+                                <div class="projected-row">
+                                    <span class="projected-period">7 days</span>
+                                    <span class="projected-value" id="pf-proj-7-val">--</span>
+                                    <span class="projected-pnl" id="pf-proj-7-pnl">--</span>
+                                </div>
+                                <div class="projected-row">
+                                    <span class="projected-period">30 days</span>
+                                    <span class="projected-value" id="pf-proj-30-val">--</span>
+                                    <span class="projected-pnl" id="pf-proj-30-pnl">--</span>
+                                </div>
+                                <div class="projected-row">
+                                    <span class="projected-period">90 days</span>
+                                    <span class="projected-value" id="pf-proj-90-val">--</span>
+                                    <span class="projected-pnl" id="pf-proj-90-pnl">--</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="portfolio-meta">
+                            <span class="risk-badge" id="pf-risk">--</span>
+                            <p class="portfolio-reason" id="pf-reason">--</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANALYSIS -->
+            <section id="analysis-view" class="view hidden">
+                <button type="button" id="back-btn" class="back-btn">← Back to home</button>
+
+                <div class="analysis-header">
+                    <h2 class="analysis-ticker" id="analysis-ticker">—</h2>
+                    <span class="analysis-subtitle">Agent analysis</span>
+                </div>
+
+                <div id="loader" class="loader hidden">
+                    <div class="agent-pipeline">
+                        <div class="pipeline-step" id="step-aria">
+                            <span class="pip-icon">🔍</span>
+                            <span class="pip-name">ARIA</span>
+                            <span class="pip-status">Waiting...</span>
+                        </div>
+                        <div class="pipeline-connector"></div>
+                        <div class="pipeline-step" id="step-rex">
+                            <span class="pip-icon">⚠️</span>
+                            <span class="pip-name">REX</span>
+                            <span class="pip-status">Waiting...</span>
+                        </div>
+                        <div class="pipeline-connector"></div>
+                        <div class="pipeline-step" id="step-nova">
+                            <span class="pip-icon">🎯</span>
+                            <span class="pip-name">NOVA</span>
+                            <span class="pip-status">Waiting...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="error-message" class="error hidden"></div>
+
+                <div id="results" class="results hidden">
+                    <div class="card main-decision agent-card" id="card-nova">
+                        <h3 class="agent-title"><span class="avatar">🎯</span> NOVA — Decision Agent</h3>
+                        <div class="decision-value" id="decision-val">--</div>
+                        <div class="confidence">Confidence: <span id="confidence-val">--</span>%</div>
+                    </div>
+
+                    <div class="grid">
+                        <div class="card agent-card" id="card-aria">
+                            <h3 class="agent-title"><span class="avatar aria">🔍</span> ARIA — Market Analyst</h3>
+                            <div class="stat">
+                                <span class="label">Price</span>
+                                <span class="value" id="price-val">--</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">RSI</span>
+                                <span class="value" id="rsi-val">--</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">MACD</span>
+                                <span class="value" id="macd-val">--</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">Tech Signal</span>
+                                <span class="value" id="tech-signal-val">--</span>
+                            </div>
+                        </div>
+
+                        <div class="card agent-card" id="card-rex">
+                            <h3 class="agent-title"><span class="avatar rex">⚠️</span> REX — Risk Manager</h3>
+                            <div class="stat">
+                                <span class="label">Sentiment</span>
+                                <span class="value" id="sentiment-val">--</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label">Articles</span>
+                                <span class="value" id="articles-val">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card agent-card price-chart-card" id="card-chart">
+                        <div class="chart-header">
+                            <span class="chart-range">7D</span>
+                            <div class="chart-price-row">
+                                <span class="chart-price" id="chart-price">--</span>
+                                <span class="chart-change" id="chart-change">--</span>
+                            </div>
+                        </div>
+                        <div class="chart-wrap">
+                            <canvas id="price-chart"></canvas>
+                        </div>
+                        <p id="chart-empty" class="chart-empty hidden">No chart data available.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+
